@@ -38,7 +38,10 @@ endif
 # 4K on x86_64 and 64K on arm64, so pin the maximum and lay the segments out
 # contiguously instead of relying on the emulation's default.
 KSU_RUNNER_LDFLAGS := -static -nostdlib -e _start --gc-sections -s \
-	-z max-page-size=0x10000 -z noseparate-code
+	-z max-page-size=0x10000
+ifneq ($(shell $(LD) --help 2>&1 | grep -q noseparate-code && echo y),)
+KSU_RUNNER_LDFLAGS += -z noseparate-code
+endif
 
 quiet_cmd_ksu_runner = CC      $@
       cmd_ksu_runner = mkdir -p $(dir $@) && \

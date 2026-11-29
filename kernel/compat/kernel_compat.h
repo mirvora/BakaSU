@@ -223,10 +223,11 @@ static inline void inode_unlock(struct inode *inode)
 }
 #endif
 
-#if LINUX_VERSION_CODE < KERNEL_VERSION(3, 14, 0)
-#define ksu_get_uid_t(x) *(unsigned int *)&(x)
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(3, 5, 0)
+#include <linux/uidgid.h>
+#define ksu_get_uid_t(x) (__kuid_val(x))
 #else
-#define ksu_get_uid_t(x) (x.val)
+#define ksu_get_uid_t(x) (x)
 #endif
 
 #if LINUX_VERSION_CODE < KERNEL_VERSION(3, 18, 0)

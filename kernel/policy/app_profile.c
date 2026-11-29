@@ -183,15 +183,27 @@ int escape_with_root_profile(void)
 
     profile = ksu_get_root_profile(ksu_get_uid_t(cred->uid));
 
-    ksu_get_uid_t(cred->uid) = profile->uid;
-    ksu_get_uid_t(cred->suid) = profile->uid;
-    ksu_get_uid_t(cred->euid) = profile->uid;
-    ksu_get_uid_t(cred->fsuid) = profile->uid;
+#ifdef KUIDT_INIT
+    cred->uid = KUIDT_INIT(profile->uid);
+    cred->suid = KUIDT_INIT(profile->uid);
+    cred->euid = KUIDT_INIT(profile->uid);
+    cred->fsuid = KUIDT_INIT(profile->uid);
 
-    ksu_get_uid_t(cred->gid) = profile->gid;
-    ksu_get_uid_t(cred->fsgid) = profile->gid;
-    ksu_get_uid_t(cred->sgid) = profile->gid;
-    ksu_get_uid_t(cred->egid) = profile->gid;
+    cred->gid = KGIDT_INIT(profile->gid);
+    cred->fsgid = KGIDT_INIT(profile->gid);
+    cred->sgid = KGIDT_INIT(profile->gid);
+    cred->egid = KGIDT_INIT(profile->gid);
+#else
+    cred->uid = profile->uid;
+    cred->suid = profile->uid;
+    cred->euid = profile->uid;
+    cred->fsuid = profile->uid;
+
+    cred->gid = profile->gid;
+    cred->fsgid = profile->gid;
+    cred->sgid = profile->gid;
+    cred->egid = profile->gid;
+#endif
     cred->securebits = 0;
 
     BUILD_BUG_ON(sizeof(profile->capabilities.effective) != sizeof(kernel_cap_t));
